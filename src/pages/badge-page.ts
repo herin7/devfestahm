@@ -10,18 +10,20 @@ import { updateMetadata } from '../utils/metadata';
 declare var Cropper: any;
 @customElement('badge-page')
 export class BadgePage extends PolymerElement {
-
   static get template() {
     return html`
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.css">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js"></script>
+      <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.css"
+      />
       <style include="shared-styles flex flex-alignment positioning">
         :host {
           display: block;
           --shadow-elevation-1: 0 2px 4px -1px rgba(0, 0, 0, 0.2),
-          0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);
+            0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);
           --shadow-elevation-2: 0 3px 5px -1px rgba(0, 0, 0, 0.2),
-          0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);
+            0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
         }
@@ -33,8 +35,9 @@ export class BadgePage extends PolymerElement {
 
         .input-panel {
           padding: 24px;
-          width: 50%;
-          max-width: 50%;
+          width: 100%; /* Changed for better centering */
+          max-width: 800px; /* Constrain input panel width */
+          margin: 0 auto;
         }
 
         .input {
@@ -79,16 +82,17 @@ export class BadgePage extends PolymerElement {
         }
 
         .preview-panel {
-          padding: 36px 0;
+          padding: 36px 16px;
           background: #e0e0e0;
           border-radius: 20px;
           text-align: center;
           height: 100%;
+          box-sizing: border-box; /* Added for better padding control */
         }
 
         canvas {
-          width: 500px;
-          max-width: 80%;
+          width: 100%; /* Make canvas responsive */
+          max-width: 500px;
         }
 
         .download-fab {
@@ -119,22 +123,38 @@ export class BadgePage extends PolymerElement {
         }
         .preview {
           display: flex;
-          justify-content: space-around;
+          justify-content: center; /* Center the items */
+          gap: 20px; /* Add space between items */
         }
-        .profile-badge, .ticket-badge {
-          flex: 0 0 50%;
-          max-width: 50%;
-          padding: 10px
+        .profile-badge,
+        .ticket-badge,
+        .speaker-badge { /* ADDED .speaker-badge */
+          flex: 1; /* Allow items to grow and shrink */
+          max-width: 32%; /* Set max-width for 3 items */
+          padding: 10px;
         }
 
-        @media screen and (max-width: 860px) {
+        @media screen and (max-width: 960px) {
+          .profile-badge,
+          .ticket-badge,
+          .speaker-badge { /* ADDED .speaker-badge */
+            max-width: 48%;
+          }
+        }
+
+        @media screen and (max-width: 600px) {
           .input-panel,
           .preview-panel,
-          .profile-badge, .ticket-badge {
+          .profile-badge,
+          .ticket-badge,
+          .speaker-badge { /* ADDED .speaker-badge */
             width: 100%;
             max-width: initial;
           }
-          .preview-panel, .profile-badge, .ticket-badge {
+          .preview-panel,
+          .profile-badge,
+          .ticket-badge,
+          .speaker-badge { /* ADDED .speaker-badge */
             flex: 1;
           }
           .input {
@@ -170,16 +190,18 @@ export class BadgePage extends PolymerElement {
         .inputfile:focus + paper-button,
         .inputfile.has-focus + paper-button,
         .inputfile + paper-button:hover {
-            background-color: #008aff;
+          background-color: #008aff;
         }
 
-        canvas { image-rendering: pixelated; image-rendering: optimizespeed; }
+        canvas {
+          image-rendering: pixelated;
+          image-rendering: optimizespeed;
+        }
 
         .cropper-container {
           height: 100%;
           width: 100%;
         }
-
 
         .dialog-image {
           width: 50%;
@@ -192,7 +214,6 @@ export class BadgePage extends PolymerElement {
           border: 1px solid #ccc;
           position: relative;
           background-image: url('/images/badge-ticket.png');
-          /* Updated background image */
           background-size: cover;
           background-position: center;
           border-radius: 10px;
@@ -204,13 +225,10 @@ export class BadgePage extends PolymerElement {
           width: 150px;
           height: 150px;
           border-radius: 50%;
-          /* border: 3px solid #fff; */
-          /* Added border */
           position: absolute;
           top: 150px;
           left: 75px;
         }
-
       </style>
 
       <hero-block
@@ -218,8 +236,6 @@ export class BadgePage extends PolymerElement {
         font-color="[[heroSettings.fontColor]]"
       >
         <div class="hero-title">[[heroSettings.title]]</div>
-        <!-- <h2 class="name">[[tbd.unveilSoon]]</h2>
-        <p class="hero-description">[[tbd.announcedSoon]]</p> -->
       </hero-block>
 
       <div class="container" layout vertical justified wrap center>
@@ -227,7 +243,10 @@ export class BadgePage extends PolymerElement {
           <p>
             Now that you are here, how about personalising your profile? Upload an image and generate a
             personalised badge with the GDG DevFest Ahmedabad 2024 frame. Also share your image using
-            <a href="https://twitter.com/search?q=%23DevFestAhm&src=typeahead_click&f=live" target="_blank">
+            <a
+              href="https://twitter.com/search?q=%23DevFestAhm&src=typeahead_click&f=live"
+              target="_blank"
+            >
               #DevFestAhm
             </a>
             on different social platforms.
@@ -246,7 +265,7 @@ export class BadgePage extends PolymerElement {
             </paper-button>
           </div>
         </div>
-        <div class="preview" layout  justified wrap>
+        <div class="preview" layout justified wrap>
           <div class="profile-badge">
             <div class="preview-panel">
               <canvas id="profile-canvas"></canvas>
@@ -254,20 +273,11 @@ export class BadgePage extends PolymerElement {
                 <div class="input">
                   <label class="title">Image Shape</label>
                   <div class="select-container">
-                    <div
-                      class="select"
-                      id="original"
-                      selected
-                      on-click="changeShape"
-                    >
+                    <div class="select" id="original" selected on-click="changeShape">
                       Original
                     </div>
-                    <div class="select" id="square" on-click="changeShape">
-                      Square
-                    </div>
-                    <div class="select" id="circle" on-click="changeShape">
-                      Circle
-                    </div>
+                    <div class="select" id="square" on-click="changeShape">Square</div>
+                    <div class="select" id="circle" on-click="changeShape">Circle</div>
                   </div>
                 </div>
                 <paper-button class="download-fab" on-click="download" id="download">
@@ -282,8 +292,8 @@ export class BadgePage extends PolymerElement {
                     <path d="M0 0h24v24H0V0z" fill="none" />
                     <path
                       d="M16.59 9H15V4c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v5H7.41c-.89 0-1.34 1.08-.71
-                      1.71l4.59 4.59c.39.39 1.02.39 1.41 0l4.59-4.59c.63-.63.19-1.71-.7-1.71zM5 19c0
-                      .55.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1H6c-.55 0-1 .45-1 1z"
+                        1.71l4.59 4.59c.39.39 1.02.39 1.41 0l4.59-4.59c.63-.63.19-1.71-.7-1.71zM5 19c0
+                        .55.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1H6c-.55 0-1 .45-1 1z"
                     />
                   </svg>
                 </paper-button>
@@ -294,7 +304,7 @@ export class BadgePage extends PolymerElement {
             <div class="preview-panel">
               <div class="ticket-container" id="ticket-container">
                 <div class="ticket-background"></div>
-                <img src="" alt="Uploaded Image" class="ticket-image" id="ticket-image">
+                <img src="" alt="Uploaded Image" class="ticket-image" id="ticket-image" />
               </div>
               <div class="action">
                 <paper-button class="download-fab" on-click="downloadTicketBadge" id="download">
@@ -309,19 +319,42 @@ export class BadgePage extends PolymerElement {
                     <path d="M0 0h24v24H0V0z" fill="none" />
                     <path
                       d="M16.59 9H15V4c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v5H7.41c-.89 0-1.34 1.08-.71
-                      1.71l4.59 4.59c.39.39 1.02.39 1.41 0l4.59-4.59c.63-.63.19-1.71-.7-1.71zM5 19c0
-                      .55.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1H6c-.55 0-1 .45-1 1z"
+                        1.71l4.59 4.59c.39.39 1.02.39 1.41 0l4.59-4.59c.63-.63.19-1.71-.7-1.71zM5 19c0
+                        .55.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1H6c-.55 0-1 .45-1 1z"
                     />
                   </svg>
                 </paper-button>
               </div>
             </div>
           </div>
-        </div>
-        <mwc-dialog  class="dialog" id="dialog" open="[[open]]" heading="Image">
-
+          <div class="speaker-badge">
+            <div class="preview-panel">
+              <canvas id="speaker-canvas"></canvas>
+              <div class="action">
+                <paper-button class="download-fab" on-click="downloadSpeakerBadge">
+                  Download
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    fill="#fff"
+                  >
+                    <path d="M0 0h24v24H0V0z" fill="none" />
+                    <path
+                      d="M16.59 9H15V4c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v5H7.41c-.89 0-1.34 1.08-.71
+                        1.71l4.59 4.59c.39.39 1.02.39 1.41 0l4.59-4.59c.63-.63.19-1.71-.7-1.71zM5 19c0
+                        .55.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1H6c-.55 0-1 .45-1 1z"
+                    />
+                  </svg>
+                </paper-button>
+              </div>
+            </div>
+          </div>
+          </div>
+        <mwc-dialog class="dialog" id="dialog" open="[[open]]" heading="Image">
           <div>
-            <img id="image-cropper" class="dialog-image">
+            <img id="image-cropper" class="dialog-image" />
           </div>
 
           <mwc-button slot="primaryAction" on-click="cropImage">Done</mwc-button>
@@ -340,23 +373,31 @@ export class BadgePage extends PolymerElement {
   canvas: any;
   ctx: any;
   image: any;
-  shape = "original";
+  shape = 'original';
   banner = new Image();
   dpi = window.devicePixelRatio;
 
   cropper: any;
   imageCropper: any;
+
+  // ==================== NEWLY ADDED PROPERTIES START ====================
+  speakerCanvas: any;
+  speakerCtx: any;
+  speakerBanner = new Image();
+  // ==================== NEWLY ADDED PROPERTIES END ====================
+
   onAfterEnter() {
     setTimeout(() => {
       this.setProfileCanvas();
+      this.setSpeakerCanvas(); // NEW
     }, 1000);
     updateMetadata(this.heroSettings.title, this.heroSettings.metaDescription);
   }
 
   setProfileCanvas() {
     this.canvas = this.shadowRoot?.querySelector('#profile-canvas');
-    this.ctx = this.canvas.getContext("2d");
-    this.banner.setAttribute('crossOrigin', 'anonymous')
+    this.ctx = this.canvas.getContext('2d');
+    this.banner.setAttribute('crossOrigin', 'anonymous');
     this.banner.src = '/images/badge-profile.png';
     this.banner.onload = () => {
       this.ctx.imageSmoothingEnabled = false;
@@ -364,63 +405,74 @@ export class BadgePage extends PolymerElement {
     };
   }
 
+  // ==================== NEWLY ADDED FUNCTION START ====================
+  setSpeakerCanvas() {
+    this.speakerCanvas = this.shadowRoot?.querySelector('#speaker-canvas');
+    this.speakerCtx = this.speakerCanvas.getContext('2d');
+    this.speakerBanner.setAttribute('crossOrigin', 'anonymous');
+    // IMPORTANT: You need to create and add this image to your /images/ folder
+    this.speakerBanner.src = '/images/badge_dev.png';
+    this.speakerBanner.onload = () => {
+      this.speakerCtx.imageSmoothingEnabled = false;
+      this.drawSpeakerBadge();
+    };
+  }
+  // ==================== NEWLY ADDED FUNCTION END ====================
+
   changeShape(event: any) {
-    const original:any = this.shadowRoot?.querySelector(
-      ".select-container .select#original"
-    );
-    const square:any = this.shadowRoot?.querySelector(".select-container .select#square");
-    const circle:any = this.shadowRoot?.querySelector(".select-container .select#circle");
+    const original: any = this.shadowRoot?.querySelector('.select-container .select#original');
+    const square: any = this.shadowRoot?.querySelector('.select-container .select#square');
+    const circle: any = this.shadowRoot?.querySelector('.select-container .select#circle');
     const type: any = event.target.id;
     this.shape = event.target.id;
     switch (type) {
-      case "original": {
-        original.setAttribute("selected", "");
-        square.removeAttribute("selected");
-        circle.removeAttribute("selected");
+      case 'original': {
+        original.setAttribute('selected', '');
+        square.removeAttribute('selected');
+        circle.removeAttribute('selected');
         break;
       }
-      case "square": {
-        square.setAttribute("selected", "");
-        original.removeAttribute("selected");
-        circle.removeAttribute("selected");
+      case 'square': {
+        square.setAttribute('selected', '');
+        original.removeAttribute('selected');
+        circle.removeAttribute('selected');
         break;
       }
-      case "circle": {
-        circle.setAttribute("selected", "");
-        original.removeAttribute("selected");
-        square.removeAttribute("selected");
+      case 'circle': {
+        circle.setAttribute('selected', '');
+        original.removeAttribute('selected');
+        square.removeAttribute('selected');
         break;
       }
     }
     this.draw();
-  };
+  }
 
-  upload = (e:any) => {
+  upload = (e: any) => {
     this.open = false;
     if (e && e.target.files && e.target.files[0]) {
       this.open = true;
       const reader = new FileReader();
-      reader.onload = (event:any) => {
+      reader.onload = (event: any) => {
         const img = new Image();
         img.onload = () => {
           this.image = img;
           this.draw();
+          this.drawSpeakerBadge(); // NEW
         };
         img.src = event.target.result;
-        // console.log("🚀 ~ file: badge-page.ts:399 ~ BadgePage ~ event.target.result:", event.target.result)
         this.imageCropper = this.shadowRoot?.querySelector('#image-cropper');
         this.imageCropper.src = event.target.result;
         this.initCropper();
       };
       reader.readAsDataURL(e.target.files[0]);
-
     }
   };
 
   draw = () => {
     if (this.image) {
       switch (this.shape) {
-        case "original": {
+        case 'original': {
           this.canvas.width = this.image.width;
           this.canvas.height = this.image.height;
           this.ctx.drawImage(this.image, 0, 0);
@@ -451,7 +503,7 @@ export class BadgePage extends PolymerElement {
     } else {
       this.ctx.canvas.width = 500 * this.dpi;
       this.ctx.canvas.height = 500 * this.dpi;
-      this.ctx.fillStyle = "#fff";
+      this.ctx.fillStyle = '#fff';
       this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
@@ -470,13 +522,13 @@ export class BadgePage extends PolymerElement {
       height
     );
 
-    this.ctx.fillStyle = "#757575";
-    this.ctx.textAlign = "center";
-    this.ctx.textBaseline = "middle";
+    this.ctx.fillStyle = '#757575';
+    this.ctx.textAlign = 'center';
+    this.ctx.textBaseline = 'middle';
     this.ctx.font = `${fontSize}px Google Sans, sans-serif`;
 
-    if (this.shape === "circle") {
-      this.ctx.globalCompositeOperation = "destination-in";
+    if (this.shape === 'circle') {
+      this.ctx.globalCompositeOperation = 'destination-in';
       this.ctx.beginPath();
       this.ctx.arc(
         this.canvas.width / 2,
@@ -490,64 +542,80 @@ export class BadgePage extends PolymerElement {
     }
   };
 
+  // ==================== NEWLY ADDED FUNCTION START ====================
+  drawSpeakerBadge = () => {
+    this.speakerCanvas.width = 500 * this.dpi;
+    this.speakerCanvas.height = 500 * this.dpi;
+
+    // Draw the user image
+    if (this.image) {
+      const hRatio = this.speakerCanvas.width / this.image.width;
+      const vRatio = this.speakerCanvas.height / this.image.height;
+      const ratio = Math.max(hRatio, vRatio);
+      const x = (this.speakerCanvas.width - this.image.width * ratio) / 2;
+      const y = (this.speakerCanvas.height - this.image.height * ratio) / 2;
+      this.speakerCtx.drawImage(
+        this.image,
+        0,
+        0,
+        this.image.width,
+        this.image.height,
+        x,
+        y,
+        this.image.width * ratio,
+        this.image.height * ratio
+      );
+    } else {
+      // Draw a white background if no image
+      this.speakerCtx.fillStyle = '#fff';
+      this.speakerCtx.fillRect(0, 0, this.speakerCanvas.width, this.speakerCanvas.height);
+    }
+
+    // Draw the speaker banner over the image
+    this.speakerCtx.drawImage(
+      this.speakerBanner,
+      0,
+      0,
+      this.speakerCanvas.width,
+      this.speakerCanvas.height
+    );
+  };
+  // ==================== NEWLY ADDED FUNCTION END ====================
+
   download = () => {
-    const a = document.createElement("a");
-    const url = this.canvas.toDataURL("image/png;base64");
-    a.download = "devfestahm-profile-badge.png";
+    const a = document.createElement('a');
+    const url = this.canvas.toDataURL('image/png;base64');
+    a.download = 'devfestahm-profile-badge.png';
     a.href = url;
     a.click();
   };
 
   downloadTicketBadge() {
     const badgeContainer: any = this.shadowRoot?.querySelector('#ticket-container');
-
-    // Create a canvas with a higher resolution
     const canvas = document.createElement('canvas');
     const context: any = canvas.getContext('2d');
-    const scaleFactor = 2; // Adjust this scale factor as needed for better quality
-
+    const scaleFactor = 2;
     canvas.width = badgeContainer.offsetWidth * scaleFactor;
     canvas.height = badgeContainer.offsetHeight * scaleFactor;
-
     const backgroundImage = new Image();
-    const ticketImage = this.shadowRoot?.querySelector('#ticket-image');
-
+    const ticketImage: any = this.shadowRoot?.querySelector('#ticket-image');
     backgroundImage.src = '/images/badge-ticket.png';
     backgroundImage.onload = function () {
       context.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
-
-      // Draw the uploaded image with a rounded clipping path
       const centerX = canvas.width / 2;
       const centerY = canvas.height / 2;
       const radius = 76 * scaleFactor;
-
       context.save();
       context.beginPath();
       context.arc(centerX, centerY, radius, 0, Math.PI * 2);
       context.closePath();
       context.clip();
-
-      // Draw a border for the badge-image
-      // context.lineWidth = 6; // Adjust border width as needed
-      // context.strokeStyle = '#fff'; // Border color
-
-      // Adjust the parameters to draw the badge-image in the center
       const ticketImageSize = 150 * scaleFactor;
       const ticketImageX = centerX - ticketImageSize / 2;
       const ticketImageY = centerY - ticketImageSize / 2;
-
-      context.drawImage(
-        ticketImage,
-        ticketImageX,
-        ticketImageY,
-        ticketImageSize,
-        ticketImageSize
-      );
-
-      context.stroke(); // Stroke the border
-
+      context.drawImage(ticketImage, ticketImageX, ticketImageY, ticketImageSize, ticketImageSize);
+      context.stroke();
       context.restore();
-
       const link = document.createElement('a');
       link.href = canvas.toDataURL('image/png');
       link.download = 'devfestahm-ticket-badge.png';
@@ -555,12 +623,25 @@ export class BadgePage extends PolymerElement {
     };
   }
 
+  // ==================== NEWLY ADDED FUNCTION START ====================
+  downloadSpeakerBadge = () => {
+    const a = document.createElement('a');
+    const url = this.speakerCanvas.toDataURL('image/png;base64');
+    a.download = 'devfestahm-speaker-badge.png';
+    a.href = url;
+    a.click();
+  };
+  // ==================== NEWLY ADDED FUNCTION END ====================
+
   initCropper() {
+    if (this.cropper) {
+      this.cropper.destroy();
+    }
     this.cropper = new Cropper(this.imageCropper, {
       aspectRatio: 1,
       viewMode: 1,
       autoCropArea: 1,
-      dragMode: 'move'
+      dragMode: 'move',
     });
   }
 
@@ -568,13 +649,20 @@ export class BadgePage extends PolymerElement {
     const ticketImage: any = this.shadowRoot?.querySelector('#ticket-image');
     const croppedImageData = this.cropper.getCroppedCanvas().toDataURL('image/png');
 
-    // Set the cropped image as the badge image
     ticketImage.src = croppedImageData;
 
-    // Hide the modal dialog
-    this.open = false;
+    // ==================== MODIFICATION START ====================
+    // Update the main image property so all badges use the cropped version
+    const croppedImg = new Image();
+    croppedImg.onload = () => {
+      this.image = croppedImg;
+      this.draw(); // Redraw the profile badge
+      this.drawSpeakerBadge(); // Redraw the new speaker badge
+    };
+    croppedImg.src = croppedImageData;
+    // ==================== MODIFICATION END ====================
 
-    // Destroy the cropper instance
+    this.open = false;
     this.cropper.destroy();
     this.cropper = null;
   }
